@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>TuronPlay</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0c1f33;
+    --card: #ffffff10;
+    --line: #ffffff1f;
+    --turq: #1fb5a8;
+    --gold: #d4a017;
+    --terra: #c65d3b;
+    --txt: #fff;
+    --mut: #9fc5d6;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(ellipse at top, #1c4a6e 0%, var(--bg) 60%);
+    color: var(--txt); overflow: hidden;
+    user-select: none; -webkit-user-select: none;
+  }
+  /* Turon naqshi: fonda kichik oltin nuqtalar */
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: radial-gradient(circle, #d4a01724 1.5px, transparent 2px);
+    background-size: 28px 28px;
+  }
+  input, select, textarea {
+    font: inherit; color: #fff; background: #ffffff12; border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px; width: 100%; margin-bottom: 10px;
+    user-select: text; -webkit-user-select: text;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  select option { color: #000; }
+
+  /* ---------- Umumiy ---------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  .mut { color: var(--mut); font-size: 13px; }
+  .lb { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-bottom: 4px; }
+  h3 { font-size: 17px; margin: 12px 0 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .btn {
+    background: linear-gradient(135deg, var(--turq), #14786f); color: #fff; border: 0;
+    border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  .btn.gold { background: linear-gradient(135deg, var(--gold), var(--terra)); }
+  .btn.ghost { background: #ffffff1a; border: 1px solid var(--line); }
+  .btn.sm { padding: 7px 11px; font-size: 13px; }
+  .btn.wide { width: 100%; margin-top: 4px; }
+  .btn:disabled { opacity: .45; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 10px; margin-top: 4px; font-weight: 700; }
+  .badge.gold { background: #d4a01733; color: #ffd670; }
+  .badge.turq { background: #1fb5a833; color: #7ee8dd; }
+  .badge.terra { background: #c65d3b44; color: #ffb39c; }
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 90;
+    background: #123a5ce6; border: 1px solid var(--gold); padding: 10px 16px; border-radius: 14px;
+    max-width: 90%; text-align: center; font-size: 14px;
+  }
+  .err {
+    position: fixed; top: 60px; left: 12px; right: 12px; z-index: 80;
+    background: #4a1230f2; border: 1px solid #ff5c8a; color: #ffd0dc;
+    border-radius: 14px; padding: 12px; font-size: 14px;
+  }
+
+  /* ---------- Sarlavha va qidiruv ---------- */
+  #app {
+    position: relative; z-index: 1; height: 100%; max-width: 560px; margin: 0 auto;
+    display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; }
+  .brand { font-size: 22px; font-weight: 900; letter-spacing: .5px; }
+  .brand .t {
+    background: linear-gradient(180deg, #fff, var(--gold)); -webkit-background-clip: text;
+    background-clip: text; color: transparent;
+  }
+  .brand .p { color: var(--turq); }
+  .av {
+    width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid var(--gold);
+    background: linear-gradient(135deg, var(--turq), var(--terra));
+    display: flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+  .av img { width: 100%; height: 100%; object-fit: cover; }
+  .searchbar { padding: 4px 14px 8px; }
+  .searchbar input { margin: 0; border-radius: 22px; }
+
+  /* ---------- Asosiy qism ---------- */
+  #main { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 100px; }
+  .banner {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px; border-radius: 20px; margin-bottom: 12px;
+    background: linear-gradient(120deg, var(--turq), #14506b 60%, #8a6410);
+    border: 1px solid #d4a01788;
+  }
+  .bt { font-size: 20px; font-weight: 900; }
+  .bi { font-size: 44px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line); background: #ffffff12; color: #fff;
+    border-radius: 20px; padding: 7px 14px; font-size: 13px; cursor: pointer;
+  }
+  .chip.on { background: var(--gold); color: #2a1a00; border-color: var(--gold); font-weight: 700; }
+
+  .app { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .ico {
+    width: 58px; height: 58px; border-radius: 16px; flex: none; font-size: 30px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, var(--turq), #14506b); border: 1px solid #ffffff26;
+  }
+  .ico.big { width: 88px; height: 88px; font-size: 46px; border-radius: 22px; }
+  .ainfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .ainfo b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- Pastki menyu ---------- */
+  .nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px;
+    z-index: 10; display: flex; justify-content: space-around;
+    background: #0c1f33f2; border-top: 1px solid var(--gold); backdrop-filter: blur(6px);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .nav button {
+    flex: 1; background: none; border: 0; color: var(--mut); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 20px;
+  }
+  .nav button span { font-size: 11px; font-weight: 600; }
+  .nav button.on { color: var(--gold); }
+
+  /* ---------- To'liq ekran (ilova tafsiloti, ilovaning o'zi) ---------- */
+  .full {
+    position: fixed; inset: 0; z-index: 40; background: var(--bg);
+    display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
+  }
+  .fhead {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 12px; border-bottom: 1px solid var(--line); font-weight: 700;
+  }
+  .fhead span { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iconbtn {
+    width: 38px; height: 38px; border-radius: 50%; border: 0; background: #ffffff1f;
+    color: #fff; font-size: 18px; cursor: pointer; flex: none;
+  }
+  .fbody { flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 40px; }
+  #runner { z-index: 50; }
+  #runner iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+
+  .dhead { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+  .desc { margin: 8px 0 14px; line-height: 1.5; font-size: 15px; }
+  .rate { font-size: 30px; background: none; border: 0; color: #ffffff40; cursor: pointer; padding: 0 4px; }
+  .rate.on { color: var(--gold); }
+  .stars { display: flex; justify-content: center; }
+  .rv .rt { margin-top: 4px; white-space: pre-wrap; }
+  .rv .gold { color: var(--gold); }
+
+  /* ---------- Ochilish ekrani ---------- */
+  #splash {
+    position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(circle at 50% 40%, #1c4a6e, var(--bg) 75%);
+    transition: opacity .6s ease;
+  }
+  #splash.out { opacity: 0; pointer-events: none; }
+  .sbig { font-size: 90px; animation: float 2.4s ease-in-out infinite; }
+  .slogo { font-size: 34px; font-weight: 900; letter-spacing: 1px; }
+  .slogo .t { background: linear-gradient(180deg, #fff, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .slogo .p { color: var(--turq); }
+  .pbar { width: 60%; max-width: 260px; height: 10px; border-radius: 6px; background: #ffffff1f; overflow: hidden; }
+  .pbar b {
+    display: block; height: 100%; width: 0; border-radius: 6px;
+    background: linear-gradient(90deg, var(--turq), var(--gold));
+    transition: width 1.2s ease-out;
+  }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="top">
+    <div class="brand">🏛️ <span class="t">Turon</span><span class="p">Play</span></div>
+    <div class="av" id="av">?</div>
+  </header>
+
+  <div class="searchbar">
+    <input id="q" type="search" placeholder="Ilovalarni qidirish…" autocomplete="off">
+  </div>
+
+  <main id="main">
+    <section data-scr="home">
+      <div class="banner">
+        <div>
+          <div class="bt">Turon ilovalari</div>
+          <div class="mut" id="bsub">Yuklanmoqda…</div>
+        </div>
+        <div class="bi">🕌</div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="grid"></div>
+    </section>
+
+    <section data-scr="mine" hidden>
+      <div id="mineList"></div>
+    </section>
+
+    <section data-scr="dev" hidden>
+      <div class="card">
+        <h3>Yangi ilova yuborish</h3>
+        <label class="lb">Ilova nomi (2–40 belgi)</label>
+        <input id="dTitle" maxlength="40">
+        <label class="lb">Kategoriya</label>
+        <select id="dCat"></select>
+        <label class="lb">Ikonka (bitta emoji)</label>
+        <input id="dIcon" maxlength="8" placeholder="📚">
+        <label class="lb">Tavsif (10–500 belgi)</label>
+        <textarea id="dDesc" maxlength="500"></textarea>
+        <label class="lb">Ilova manzili (https://...)</label>
+        <input id="dFile" placeholder="https://username.github.io/TuronPlay/apps/kitob.html">
+        <button class="btn wide" id="dSend">📤 Tekshiruvga yuborish</button>
+        <div class="mut" style="margin-top:8px">Administrator tasdiqlagach ilova do‘konda chiqadi.</div>
+      </div>
+      <h3>Mening ilovalarim</h3>
+      <div id="devList"></div>
+    </section>
+
+    <section data-scr="admin" hidden>
+      <h3>Tekshiruv paneli</h3>
+      <div id="adminList"></div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button data-tab="home" class="on">🏠<span>Asosiy</span></button>
+    <button data-tab="mine">📥<span>Ilovalarim</span></button>
+    <button data-tab="dev">🧑‍💻<span>Yuborish</span></button>
+    <button data-tab="admin" id="tabAdmin" hidden>🛡️<span>Admin</span></button>
+  </nav>
+</div>
+
+<!-- Ilova tafsiloti -->
+<div id="detail" class="full" hidden>
+  <div class="fhead">
+    <button class="iconbtn" onclick="closeDetail()">←</button>
+    <span>Ilova</span>
+    <span style="flex:0;width:38px"></span>
+  </div>
+  <div id="dBody" class="fbody"></div>
+</div>
+
+<!-- Ilovaning o'zi (sandbox ichida) -->
+<div id="runner" class="full" hidden>
+  <div class="fhead">
+    <button class="iconbtn" onclick="closeRunner()">✕</button>
+    <span id="rTitle"></span>
+    <button class="iconbtn" id="rOpen" title="Brauzerda ochish">🌐</button>
+  </div>
+  <iframe id="rFrame" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+</div>
+
+<div id="errbox" class="err" hidden>
+  <div id="errtext"></div>
+  <button class="btn" style="margin-top:10px" onclick="init()">🔄 Qayta urinish</button>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<div id="splash">
+  <div class="sbig">🏛️</div>
+  <div class="slogo"><span class="t">Turon</span><span class="p">Play</span></div>
+  <div class="pbar"><b id="sfill"></b></div>
+  <div class="mut">Yuklanmoqda…</div>
+</div>
+
+<script>
+  // ============================================================
+  // 1) Apps Script Web App manzili (Deploy → Web app → URL)
+  // ============================================================
+  var API_URL = 'SIZNING_APPS_SCRIPT_URL';
+
+  // ============================================================
+  // 2) Yordamchilar
+  // ============================================================
+  var $ = function (id) { return document.getElementById(id); };
+  var TG = window.Telegram && window.Telegram.WebApp;
+  if (TG) {
+    try { TG.ready(); TG.expand(); } catch (e) {}
+    try { TG.setHeaderColor('#0c1f33'); TG.setBackgroundColor('#0c1f33'); } catch (e) {}
+  }
+
+  function initDataFromHash() {
+    var h = String(location.hash || '').replace(/^#/, '').split('&');
+    for (var i = 0; i < h.length; i++) {
+      var k = h[i].indexOf('=');
+      if (k > 0 && h[i].slice(0, k) === 'tgWebAppData') return decodeURIComponent(h[i].slice(k + 1));
+    }
+    return '';
+  }
+  var INIT = (TG && TG.initData) || initDataFromHash() || '';
+
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.hidden = true; }, 2800);
+  }
+  function showError(text) {
+    $('errtext').textContent = '⚠️ ' + text;
+    $('errbox').hidden = false;
+  }
+  function hideError() { $('errbox').hidden = true; }
+  function showErr(e) { toast('⚠️ ' + (e && e.message ? e.message : e)); }
+
+  // Serverga so'rov (Content-Type yo'q: CORS preflight bo'lmaydi)
+  function gcall(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
+    var opts = { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(API_URL, opts).then(function (r) { return r.text(); }).then(function (txt) {
+      clearTimeout(timer);
+      var j;
+      try { j = JSON.parse(txt); } catch (e) { throw new Error('Server noto‘g‘ri javob berdi'); }
+      if (!j.ok) throw new Error(j.error || 'Server xatosi');
+      return j.data;
+    }, function (e) {
+      clearTimeout(timer);
+      if (e && e.name === 'AbortError') throw new Error('Server javob bermadi, qayta urinib ko‘ring');
+      throw new Error('Internet yoki server bilan aloqa yo‘q');
+    });
+  }
+
+  function badge(st) {
+    var map = { pending: ['⏳ Tekshiruvda', 'gold'], active: ['✅ Faol', 'turq'], blocked: ['⛔ Bloklangan', 'terra'] };
+    var m = map[st] || [st, 'turq'];
+    return '<span class="badge ' + m[1] + '">' + m[0] + '</span>';
+  }
+
+  function openLink(url) {
+    try { TG.openLink(url); } catch (e) { window.open(url, '_blank'); }
+  }
+
+  // ============================================================
+  // 3) Holat
+  // ============================================================
+  var S = { home: null, tab: 'home', cat: 'Barchasi', q: '', detail: null, detailId: null, stars: 0, dev: [], admin: [] };
+  var CATEGORIES_DEFAULT = ["Ta'lim", "O'yin", "Vositalar", "Sog'liq", "Musiqa", "Boshqa"];
+
+  function findApp(id) {
+    var list = (S.home && S.home.apps) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    if (S.detail && S.detail.app && S.detail.app.id === id) return S.detail.app;
+    return null;
+  }
+
+  function syncBackButton() {
+    try {
+      var show = !$('runner').hidden || !$('detail').hidden;
+      if (show) TG.BackButton.show(); else TG.BackButton.hide();
+    } catch (e) {}
+  }
+
+  try {
+    TG.BackButton.onClick(function () {
+      if (!$('runner').hidden) closeRunner();
+      else if (!$('detail').hidden) closeDetail();
+    });
+  } catch (e) {}
+
+  // ============================================================
+  // 4) Ma'lumot yuklash va chizish
+  // ============================================================
+  function loadHome() {
+    return gcall('getHome', INIT).then(function (d) {
+      S.home = d;
+      $('tabAdmin').hidden = !d.isAdmin;
+      setAvatar(d.name);
+      renderChips();
+      renderHome();
+      renderMine();
+    });
+  }
+
+  function setAvatar(name) {
+    var av = $('av'), url = '';
+    try { url = TG.initDataUnsafe.user.photo_url || ''; } catch (e) {}
+    if (url) {
+      av.innerHTML = '<img src="' + esc(url) + '" alt="">';
+    } else {
+      av.textContent = String(name || '?').replace('@', '').charAt(0).toUpperCase();
+    }
+  }
+
+  function renderChips() {
+    var cats = ['Barchasi'].concat((S.home && S.home.categories) || CATEGORIES_DEFAULT);
+    $('chips').innerHTML = cats.map(function (c) {
+      return '<button class="chip' + (c === S.cat ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+
+  function appCard(a) {
+    return '<div class="app card" onclick="openDetail(\'' + esc(a.id) + '\')">' +
+      '<div class="ico">' + esc(a.icon) + '</div>' +
+      '<div class="ainfo"><b>' + esc(a.title) + '</b>' +
+      '<div class="mut">' + esc(a.category) + '</div>' +
+      '<div class="mut">★ ' + (a.ratingCount ? a.rating.toFixed(1) : '—') + ' · ⬇ ' + a.installs + '</div></div>' +
+      (a.installed
+        ? '<button class="btn sm" onclick="event.stopPropagation();openApp(\'' + esc(a.id) + '\')">Ochish</button>'
+        : '<span class="mut">›</span>') +
+      '</div>';
+  }
+
+  function renderHome() {
+    if (!S.home) return;
+    var q = S.q.toLowerCase();
+    var list = S.home.apps.filter(function (a) {
+      return (S.cat === 'Barchasi' || a.category === S.cat) &&
+        (!q || a.title.toLowerCase().indexOf(q) >= 0 || a.description.toLowerCase().indexOf(q) >= 0);
+    });
+    $('bsub').textContent = S.home.apps.length + ' ta ilova · Turon ruhida';
+    $('grid').innerHTML = list.map(appCard).join('') ||
+      '<div class="card mut" style="text-align:center">Hech narsa topilmadi</div>';
+  }
+
+  function renderMine() {
+    if (!S.home) return;
+    var mine = S.home.apps.filter(function (a) { return a.installed; });
+    $('mineList').innerHTML = mine.map(appCard).join('') ||
+      '<div class="card mut" style="text-align:center">Hozircha o‘rnatilgan ilova yo‘q.<br>Asosiy sahifadan ilova tanlang.</div>';
+  }
+
+  // ---------- Ilova tafsiloti ----------
+  function openDetail(id) {
+    S.detailId = id;
+    S.detail = null;
+    S.stars = 0;
+    $('detail').hidden = false;
+    syncBackButton();
+    $('dBody').innerHTML = '<div class="card mut">Yuklanmoqda…</div>';
+    reloadDetail().catch(function (e) { showErr(e); closeDetail(); });
+  }
+  window.openDetail = openDetail;
+
+  function closeDetail() {
+    $('detail').hidden = true;
+    S.detailId = null;
+    syncBackButton();
+  }
+  window.closeDetail = closeDetail;
+
+  function reloadDetail() {
+    return gcall('getAppDetail', INIT, S.detailId).then(function (d) {
+      S.detail = d;
+      renderDetail();
+    });
+  }
+
+  function renderDetail() {
+    var d = S.detail;
+    if (!d) return;
+    var a = d.app;
+    var admin = !!(S.home && S.home.isAdmin);
+    var id = esc(a.id);
+
+    var h = '<div class="dhead"><div class="ico big">' + esc(a.icon) + '</div><div>' +
+      '<h2>' + esc(a.title) + '</h2>' +
+      '<div class="mut">' + esc(a.category) + '</div>' +
+      (a.status !== 'active' ? badge(a.status) : '') +
+      '<div class="mut" style="margin-top:4px">★ ' +
+        (a.ratingCount ? a.rating.toFixed(1) + ' (' + a.ratingCount + ' ta baho)' : 'Baho yo‘q') +
+        ' · ⬇ ' + a.installs + ' o‘rnatish</div>' +
+      '</div></div>';
+
+    h += '<div class="desc">' + esc(a.description) + '</div>';
+
+    h += '<div class="actions">';
+    if (a.status === 'active') {
+      h += a.installed
+        ? '<button class="btn" onclick="openApp(\'' + id + '\')">▶ Ochish</button>' +
+          '<button class="btn ghost" onclick="doUninstall()">O‘chirish</button>'
+        : '<button class="btn gold" onclick="doInstall()">⬇ O‘rnatish</button>';
+    }
+    if (admin) {
+      if (a.status !== 'active') h += '<button class="btn gold" onclick="setStatus(\'' + id + '\',\'active\')">✅ Tasdiqlash</button>';
+      if (a.status !== 'blocked') h += '<button class="btn ghost" onclick="setStatus(\'' + id + '\',\'blocked\')">⛔ Bloklash</button>';
+    }
+    h += '</div>';
+
+    if (a.installed) {
+      h += '<div class="card">' +
+        '<div class="lb">Bahoyingiz</div>' +
+        '<div class="stars">' + [1, 2, 3, 4, 5].map(function (n) {
+          return '<button class="rate" onclick="setStars(' + n + ')">★</button>';
+        }).join('') + '</div>' +
+        '<textarea id="rText" maxlength="300" placeholder="Fikringiz (ixtiyoriy)"></textarea>' +
+        '<button class="btn wide" onclick="sendReview()">Bahoni yuborish</button>' +
+        '</div>';
+    }
+
+    h += '<h3>Sharhlar</h3>';
+    h += d.reviews.map(function (r) {
+      return '<div class="card rv"><div class="row"><b>' + esc(r.name) + (r.me ? ' (siz)' : '') + '</b>' +
+        '<span class="gold">' + '★'.repeat(r.stars) + '</span></div>' +
+        (r.text ? '<div class="mut rt">' + esc(r.text) + '</div>' : '') + '</div>';
+    }).join('') || '<div class="mut">Hali sharh yo‘q</div>';
+
+    $('dBody').innerHTML = h;
+    paintStars();
+  }
+
+  function setStars(n) {
+    S.stars = n;
+    paintStars();
+  }
+  window.setStars = setStars;
+
+  function paintStars() {
+    var btns = document.querySelectorAll('.rate');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', i < S.stars);
+  }
+
+  function sendReview() {
+    if (!S.stars) { toast('Avval yulduzcha tanlang'); return; }
+    var text = $('rText') ? $('rText').value : '';
+    gcall('review', INIT, S.detailId, S.stars, text).then(function () {
+      toast('✅ Rahmat! Bahoingiz qabul qilindi');
+      S.stars = 0;
+      return reloadAll();
+    }).catch(showErr);
+  }
+  window.sendReview = sendReview;
+
+  function doInstall() {
+    gcall('install', INIT, S.detailId).then(function (r) {
+      toast('✅ ' + r.title + ' o‘rnatildi');
+      try { TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+      return reloadAll();
+    }).catch(showErr);
+  }
+  window.doInstall = doInstall;
+
+  function doUninstall() {
+    gcall('uninstall', INIT, S.detailId).then(function () {
+      toast('Ilova o‘chirildi');
+      return reloadAll();
+    }).catch(showErr);
+  }
+  window.doUninstall = doUninstall;
+
+  function reloadAll() {
+    var p = loadHome();
+    if (S.detailId) p = p.then(reloadDetail);
+    return p;
+  }
+
+  // ---------- Ilovani ochish (sandbox ichida) ----------
+  function openApp(id) {
+    var a = findApp(id);
+    if (!a || !a.file) { toast('Ilova manzili topilmadi'); return; }
+    $('rTitle').textContent = a.title;
+    $('rOpen').onclick = function () { openLink(a.file); };
+    $('rFrame').src = a.file;
+    $('runner').hidden = false;
+    syncBackButton();
+  }
+  window.openApp = openApp;
+
+  function closeRunner() {
+    $('runner').hidden = true;
+    $('rFrame').src = 'about:blank';
+    syncBackButton();
+  }
+  window.closeRunner = closeRunner;
+
+  // ---------- Muallif: ilova yuborish ----------
+  function loadDev() {
+    return gcall('myApps', INIT).then(function (d) {
+      S.dev = d.apps;
+      renderDev();
+    });
+  }
+
+  function renderDev() {
+    $('devList').innerHTML = S.dev.map(function (a) {
+      return '<div class="app card" onclick="openDetail(\'' + esc(a.id) + '\')">' +
+        '<div class="ico">' + esc(a.icon) + '</div>' +
+        '<div class="ainfo"><b>' + esc(a.title) + '</b><div class="mut">' + esc(a.category) + '</div>' +
+        badge(a.status) + '</div></div>';
+    }).join('') || '<div class="mut">Hali ilova yubormagansiz</div>';
+  }
+
+  function sendApp() {
+    var body = {
+      title: $('dTitle').value,
+      category: $('dCat').value,
+      icon: $('dIcon').value,
+      description: $('dDesc').value,
+      file: $('dFile').value
+    };
+    $('dSend').disabled = true;
+    gcall('submitApp', INIT, body).then(function () {
+      toast('✅ Yuborildi. Tekshiruvdan so‘ng chiqadi');
+      ['dTitle', 'dIcon', 'dDesc', 'dFile'].forEach(function (k) { $(k).value = ''; });
+      return loadDev();
+    }).catch(showErr).then(function () { $('dSend').disabled = false; });
+  }
+
+  // ---------- Admin ----------
+  function loadAdmin() {
+    return gcall('adminList', INIT).then(function (d) {
+      S.admin = d.apps;
+      renderAdmin();
+    });
+  }
+
+  function renderAdmin() {
+    $('adminList').innerHTML = S.admin.map(function (a) {
+      var id = esc(a.id);
+      return '<div class="card">' +
+        '<div class="ainfo"><b>' + esc(a.icon) + ' ' + esc(a.title) + '</b>' +
+        '<div class="mut">' + esc(a.category) + ' · muallif ID: ' + esc(a.developerId) + '</div>' +
+        badge(a.status) + '</div>' +
+        '<div class="actions" style="margin:10px 0 0">' +
+          '<button class="btn sm ghost" onclick="openDetail(\'' + id + '\')">Ko‘rish</button>' +
+          (a.status !== 'active' ? '<button class="btn sm gold" onclick="setStatus(\'' + id + '\',\'active\')">Tasdiqlash</button>' : '') +
+          (a.status !== 'blocked' ? '<button class="btn sm ghost" onclick="setStatus(\'' + id + '\',\'blocked\')">Bloklash</button>' : '') +
+        '</div></div>';
+    }).join('') || '<div class="mut">Ilovalar yo‘q</div>';
+  }
+
+  function setStatus(id, status) {
+    gcall('adminSetStatus', INIT, id, status).then(function () {
+      toast('✅ Holat yangilandi');
+      return Promise.all([
+        loadHome(),
+        S.tab === 'admin' ? loadAdmin() : null,
+        S.detailId ? reloadDetail() : null
+      ]);
+    }).catch(showErr);
+  }
+  window.setStatus = setStatus;
+
+  // ============================================================
+  // 5) Navigatsiya va hodisalar
+  // ============================================================
+  function go(tab) {
+    S.tab = tab;
+    document.querySelectorAll('[data-scr]').forEach(function (s) {
+      s.hidden = s.getAttribute('data-scr') !== tab;
+    });
+    document.querySelectorAll('.nav button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+    });
+    $('main').scrollTop = 0;
+
+    if (tab === 'home' || tab === 'mine') loadHome().catch(showErr);
+    if (tab === 'dev') loadDev().catch(showErr);
+    if (tab === 'admin') loadAdmin().catch(showErr);
+  }
+  window.go = go;
+
+  document.querySelectorAll('.nav button').forEach(function (b) {
+    b.addEventListener('click', function () { go(b.getAttribute('data-tab')); });
+  });
+
+  $('q').addEventListener('input', function () {
+    S.q = this.value.trim();
+    if (S.tab !== 'home') go('home');
+    renderHome();
+  });
+
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null;
+    if (!b) return;
+    S.cat = b.getAttribute('data-c');
+    renderChips();
+    renderHome();
+  });
+
+  $('dSend').addEventListener('click', sendApp);
+
+  // Muallif formasi kategoriyalarini to'ldirish
+  $('dCat').innerHTML = CATEGORIES_DEFAULT.map(function (c) {
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join('');
+
+  // ============================================================
+  // 6) Ishga tushirish
+  // ============================================================
+  var splashStart = Date.now();
+  setTimeout(function () { $('sfill').style.width = '85%'; }, 100);
+
+  function hideSplash() {
+    $('sfill').style.width = '100%';
+    var wait = Math.max(0, 1800 - (Date.now() - splashStart));
+    setTimeout(function () {
+      $('splash').classList.add('out');
+      setTimeout(function () { $('splash').hidden = true; }, 600);
+    }, wait);
+  }
+
+  function init() {
+    hideError();
+    if (!INIT) {
+      showError('Botni Telegram ichidan oching');
+      hideSplash();
+      return;
+    }
+    loadHome()
+      .then(function () { hideError(); })
+      .catch(function (e) { showError(e.message); })
+      .then(hideSplash);
+  }
+  window.init = init;
+
+  init();
+</script>
+</body>
+</html>
