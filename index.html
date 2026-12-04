@@ -273,6 +273,11 @@
   .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   .adm-top { display: flex; gap: 13px; align-items: center; }
 
+  /* ---------- O'yin ekrani (to'liq ekran, X tugmasiz) ---------- */
+  .gframe {
+    flex: 1; width: 100%; height: 100%; border: 0; background: #000; display: block;
+  }
+
   /* ---------- Xabarlar ---------- */
   .alert {
     position: fixed; top: calc(var(--top) + 8px); left: 12px; right: 12px; z-index: 80;
@@ -416,15 +421,12 @@
   <div id="dBody" class="dwrap"></div>
 </div>
 
-<!-- Ilovaning o'zi (brauzer ilovasi) -->
+<!-- Ilovaning o'zi (to'liq ekran, X tugmasi yo'q) -->
+<!-- F1 = to'liq ekran, F2 = yopish. Telefonda Telegram'ning orqaga tugmasi ishlaydi. -->
 <div id="runner" class="screen top2" hidden>
-  <div class="bar">
-    <button class="iconbtn" data-act="close-runner"><i data-ic="close" data-s="18"></i></button>
-    <span id="rTitle"></span>
-    <button class="iconbtn" data-act="open-browser"><i data-ic="globe" data-s="18"></i></button>
-  </div>
-  <iframe id="rFrame" style="flex:1;width:100%;border:0;background:#fff"
-          sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <iframe id="rFrame" class="gframe"
+          allow="fullscreen; pointer-lock; gamepad; autoplay; clipboard-write"
+          sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads"></iframe>
 </div>
 
 <div id="alert" class="alert" hidden>
@@ -444,7 +446,7 @@
   // ============================================================
   // 1) Apps Script Web App manzili
   // ============================================================
-  var API_URL = 'https://script.google.com/macros/s/AKfycbxPECIF1V8MecFVNpjCE8Wyd9YHGyEp24Mi7wvCgYTGRX3C7Cs6hackaARpORB2_7zN/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwfABzY_qR3yIppMsdISETJpo43GiXjOsegqi_9D4XfomzD4K8MsLZW7tzrxTVZZJpIbg/exec';
 
   // ============================================================
   // 2) Doimiy qiymatlar
@@ -530,7 +532,6 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     back: '<path d="M15 18l-6-6 6-6"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     dl: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
@@ -555,9 +556,6 @@
   function showAlert(text) { $('alertText').textContent = text; $('alert').hidden = false; }
   function hideAlert() { $('alert').hidden = true; }
   function showErr(e) { toast('⚠️ ' + (e && e.message ? e.message : e)); }
-  function openLink(url) {
-    try { TG.openLink(url); } catch (e) { window.open(url, '_blank'); }
-  }
   function haptic(type) {
     try { TG.HapticFeedback.notificationOccurred(type); } catch (e) {}
   }
@@ -591,7 +589,7 @@
   var S = {
     home: null, tab: 'home', cat: 'Barchasi', q: '',
     detailId: null, detail: null, stars: 0,
-    dev: [], admin: [], runnerUrl: '',
+    dev: [], admin: [],
     form: { webOn: false, items: [] }
   };
 
@@ -750,7 +748,7 @@
     if (a.status === 'active') {
       if (a.installed) {
         if (a.file) {
-          h += '<button class="btn primary" data-act="run" data-id="' + id + '">' + ic(I.play, 16) + ' Brauzerda ochish</button>';
+          h += '<button class="btn primary" data-act="run" data-id="' + id + '">' + ic(I.play, 16) + ' Ilovani ochish</button>';
         }
         h += '<button class="btn ghost" data-act="uninstall" data-id="' + id + '">' + ic(I.trash, 16) + ' O‘chirish</button>';
       } else {
@@ -764,6 +762,10 @@
       h += '</div>';
     }
     h += '</div>';
+
+    if (a.status === 'active' && a.file && a.installed) {
+      h += '<div class="note">Ilova ochilgach: <b>F1</b> — to‘liq ekran, <b>F2</b> — yopish. Telefonda Telegram’ning orqaga tugmasi ishlaydi.</div>';
+    }
 
     if (a.status === 'active' && hasFiles(a)) {
       if (a.installed && a.downloads.length) {
@@ -962,7 +964,7 @@
           .then(function (r) { tick(); return r.url; })
       : Promise.resolve($('dIcon').value.trim() || '📱');
 
-    // Fayllar ketma-ket yuklanadi (serverga bir vaqtda ko'p so'rov bormasligi uchun)
+    // Fayllar ketma-ket yuklanadi
     var filesP = items.reduce(function (p, it) {
       return p.then(function (acc) {
         return uploadItem(it).then(function (r) { tick(); acc.push(r); return acc; });
@@ -1138,24 +1140,57 @@
     }).catch(showErr);
   }
 
+  // ============================================================
+  // 6) Ilovani ochish (to'liq ekran) va boshqaruv
+  // ============================================================
   function openRunner(id) {
     var a = findApp(id);
     if (!a || !a.file) { toast('Ilova manzili topilmadi'); return; }
-    S.runnerUrl = a.file;
-    $('rTitle').textContent = a.title;
-    $('rFrame').src = a.file;
+    var frame = $('rFrame');
+    frame.src = a.file;
     $('runner').hidden = false;
     syncBack();
+    // Sichqoncha o'yinga o'tishi uchun iframe fokusga olinadi
+    setTimeout(function () { try { frame.focus(); } catch (e) {} }, 300);
+    frame.onload = function () { try { frame.focus(); } catch (e) {} };
   }
 
   function closeRunner() {
+    if (document.fullscreenElement) {
+      try { document.exitFullscreen(); } catch (e) {}
+    }
     $('runner').hidden = true;
     $('rFrame').src = 'about:blank';
     syncBack();
   }
 
+  // To'liq ekran: ota sahifa fokusda bo'lsa (o'yin ichida F1 o'yinning o'zi boshqaradi)
+  function toggleFullscreen() {
+    var frame = $('rFrame');
+    if (document.fullscreenElement) {
+      try { document.exitFullscreen(); } catch (e) {}
+    } else if (frame.requestFullscreen) {
+      frame.requestFullscreen().catch(function () {});
+    }
+  }
+
+  // O'yin iframe'idan kelgan xabarlar (F2 = yopish)
+  window.addEventListener('message', function (e) {
+    var frame = $('rFrame');
+    if (!frame.contentWindow || e.source !== frame.contentWindow) return;
+    var d = e.data || {};
+    if (d.type === 'turon' && d.action === 'close') closeRunner();
+  });
+
+  // Ota sahifada fokus bo'lsa F1 / F2
+  document.addEventListener('keydown', function (e) {
+    if ($('runner').hidden) return;
+    if (e.key === 'F1') { e.preventDefault(); toggleFullscreen(); }
+    if (e.key === 'F2') { e.preventDefault(); closeRunner(); }
+  });
+
   // ============================================================
-  // 6) Hodisalar
+  // 7) Hodisalar
   // ============================================================
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
@@ -1169,9 +1204,7 @@
       case 'open':          openDetail(id); break;
       case 'close-detail':  closeDetail(); break;
       case 'run':           openRunner(id); break;
-      case 'close-runner':  closeRunner(); break;
-      case 'open-browser':  if (S.runnerUrl) openLink(S.runnerUrl); break;
-      case 'download':      openLink(el.getAttribute('data-url')); toast('Yuklash brauzerda boshlanadi'); break;
+      case 'download':      toast('Yuklash brauzerda boshlanadi'); window.open(el.getAttribute('data-url'), '_blank'); break;
       case 'install':       doInstall(); break;
       case 'uninstall':     doUninstall(); break;
       case 'star':          setStars(Number(el.getAttribute('data-n'))); break;
@@ -1243,7 +1276,7 @@
   $('dIcon').addEventListener('input', updatePreview);
 
   // ============================================================
-  // 7) Ishga tushirish
+  // 8) Ishga tushirish
   // ============================================================
   document.querySelectorAll('[data-ic]').forEach(function (el) {
     el.innerHTML = ic(I[el.getAttribute('data-ic')], Number(el.getAttribute('data-s')) || 22);
