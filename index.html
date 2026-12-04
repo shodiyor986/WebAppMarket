@@ -31,7 +31,6 @@
     background: var(--bg); color: var(--txt); overflow: hidden;
     -webkit-user-select: none; user-select: none;
   }
-  /* Fon: nozik oltin naqsh va yuqoridan yoritish */
   body::before {
     content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background:
@@ -52,6 +51,10 @@
   .card h3 { font-size: 16px; margin-bottom: 12px; }
   .lb { display: block; font-size: 12.5px; color: var(--mut); margin: 14px 0 6px; font-weight: 600; }
   .hint { font-size: 12px; color: var(--mut); margin-top: 10px; line-height: 1.5; }
+  .note {
+    font-size: 12.5px; line-height: 1.5; color: #f3d27a; margin-top: 12px; padding: 10px 12px;
+    background: rgba(226,181,85,.1); border: 1px solid rgba(226,181,85,.3); border-radius: 12px;
+  }
 
   input, select, textarea {
     width: 100%; background: var(--bg2); border: 1px solid var(--line2); border-radius: 13px;
@@ -82,6 +85,7 @@
   .tag.gold { background: rgba(226,181,85,.16); color: #f3d27a; }
   .tag.turq { background: rgba(43,196,181,.15); color: #7fe6da; }
   .tag.terra { background: rgba(209,105,75,.18); color: #ffb8a6; }
+  .plats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 
   .empty {
     text-align: center; padding: 34px 16px; color: var(--mut);
@@ -121,9 +125,7 @@
 
   .search { position: relative; padding: 4px 16px 12px; }
   .search .sico { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); color: var(--mut); }
-  .search input {
-    border-radius: 14px; padding: 12px 14px 12px 42px; background: var(--surface);
-  }
+  .search input { border-radius: 14px; padding: 12px 14px 12px 42px; background: var(--surface); }
 
   #main { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 110px; }
 
@@ -178,7 +180,7 @@
   .nav-btn span { font-size: 11px; font-weight: 600; }
   .nav-btn.on { color: var(--gold); }
 
-  /* ---------- Tafsilot va ilova ekrani ---------- */
+  /* ---------- Ekranlar ---------- */
   .screen {
     position: fixed; inset: 0; z-index: 40; background: var(--bg);
     display: flex; flex-direction: column;
@@ -211,8 +213,33 @@
   .stat span { font-size: 12px; color: var(--mut); }
   .actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
   .actions.row { flex-direction: row; flex-wrap: wrap; }
-  .desc { font-size: 15px; line-height: 1.6; color: #d6e4ec; margin: 6px 0 6px; white-space: pre-wrap; }
+  .actions.tight { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
+  .desc { font-size: 15px; line-height: 1.6; color: #d6e4ec; margin: 6px 0; white-space: pre-wrap; }
   .sec-h { font-size: 16px; margin: 22px 0 10px; }
+
+  /* Yuklab olish kartochkalari */
+  .dl { padding: 14px; }
+  .dl-top { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+  .dl-ic { font-size: 26px; width: 40px; text-align: center; flex: none; }
+  .dl-desc { font-size: 13.5px; color: #c9dbe4; line-height: 1.5; margin-bottom: 12px; white-space: pre-wrap; }
+  .dl .btn { width: 100%; }
+
+  /* Yo'riqnoma */
+  .guide {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    margin-top: 14px; overflow: hidden;
+  }
+  .guide summary {
+    padding: 15px 16px; font-weight: 700; font-size: 14.5px; cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .guide summary::-webkit-details-marker { display: none; }
+  .guide summary::after { content: '+'; color: var(--gold); font-size: 20px; }
+  .guide[open] summary::after { content: '−'; }
+  .guide-body { padding: 0 16px 16px; font-size: 13.5px; line-height: 1.6; color: #c9dbe4; }
+  .guide-body h4 { font-size: 14px; color: var(--gold); margin: 12px 0 6px; }
+  .guide-body ol { padding-left: 20px; }
+  .guide-body li { margin-bottom: 5px; }
 
   .rate-card { margin-top: 14px; }
   .stars { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
@@ -231,10 +258,20 @@
   .iconpick { display: flex; gap: 12px; align-items: center; }
   .iconpick .fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .iconpick input { margin: 0; }
+  .kinds { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .item { padding: 14px; margin: 12px 0 0; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .item-head b { font-size: 14px; }
+  .item textarea { min-height: 72px; margin-top: 10px; }
+  .item .sub { display: block; margin-top: 8px; word-break: break-all; }
+  .mini {
+    width: 30px; height: 30px; border-radius: 50%; flex: none; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface2); color: var(--txt);
+    display: flex; align-items: center; justify-content: center;
+  }
   .filebtn { position: relative; overflow: hidden; }
-  .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   .adm-top { display: flex; gap: 13px; align-items: center; }
-  .actions.tight { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
 
   /* ---------- Xabarlar ---------- */
   .alert {
@@ -271,7 +308,6 @@
 </head>
 <body>
 
-<!-- Logotip uchun umumiy gradient -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="gStar" x1="0" y1="0" x2="1" y2="1">
@@ -328,13 +364,23 @@
             <input id="dIcon" maxlength="8" placeholder="yoki emoji: 📚">
           </div>
         </div>
-        <div class="hint">Rasm tanlasangiz, u avtomatik siqiladi. Emoji faqat rasm tanlanmasa ishlatiladi.</div>
 
-        <label class="lb" for="dDesc">Tavsif (10–500 belgi)</label>
+        <label class="lb" for="dDesc">Umumiy tavsif (10–500 belgi)</label>
         <textarea id="dDesc" maxlength="500" placeholder="Ilova nima qiladi?"></textarea>
 
-        <label class="lb" for="dFile">Ilova manzili (https://…)</label>
-        <input id="dFile" placeholder="https://username.github.io/TuronPlay/apps/kitob.html">
+        <label class="lb">Ilova turi (bir nechtasini tanlash mumkin)</label>
+        <div class="kinds" id="kinds"></div>
+
+        <div id="linkWrap" hidden>
+          <label class="lb" for="dFile">Brauzerda ochiladigan havola (https://…)</label>
+          <input id="dFile" placeholder="https://username.github.io/TuronPlay/apps/kitob.html">
+        </div>
+
+        <div id="items"></div>
+
+        <div class="hint">
+          Fayl 20 MB gacha. Har bir fayl uchun tavsif majburiy: foydalanuvchi nima yuklayotganini bilishi kerak.
+        </div>
 
         <div style="margin-top:14px">
           <button class="btn primary" id="dSend" data-act="submit">Tekshiruvga yuborish</button>
@@ -370,7 +416,7 @@
   <div id="dBody" class="dwrap"></div>
 </div>
 
-<!-- Ilovaning o'zi -->
+<!-- Ilovaning o'zi (brauzer ilovasi) -->
 <div id="runner" class="screen top2" hidden>
   <div class="bar">
     <button class="iconbtn" data-act="close-runner"><i data-ic="close" data-s="18"></i></button>
@@ -401,9 +447,37 @@
   var API_URL = 'https://script.google.com/macros/s/AKfycbwfABzY_qR3yIppMsdISETJpo43GiXjOsegqi_9D4XfomzD4K8MsLZW7tzrxTVZZJpIbg/exec';
 
   // ============================================================
-  // 2) Yordamchilar va holat
+  // 2) Doimiy qiymatlar
   // ============================================================
+  var MAX_FILE = 20 * 1024 * 1024;
+  var MAX_EXTRA = 5;
   var DEFAULT_CATS = ["Ta'lim", "O'yin", "Vositalar", "Sog'liq", "Musiqa", "Boshqa"];
+  var PLAT = {
+    web:   { label: 'Brauzer ilovasi', short: 'Brauzer', icon: '🌐' },
+    pc:    { label: 'PC versiya',      short: 'PC',      icon: '💻' },
+    apk:   { label: 'Android APK',     short: 'APK',     icon: '📱' },
+    extra: { label: 'Qo‘shimcha fayl', short: 'Fayl',    icon: '📎' }
+  };
+  function pl(p) { return PLAT[p] || { label: p, short: p, icon: '•' }; }
+
+  var GUIDE = '<details class="guide"><summary>Qanday yuklab olish kerak?</summary><div class="guide-body">' +
+    '<h4>Qurilma xotirasiga yuklash</h4><ol>' +
+      '<li>«Yuklab olish» tugmasini bosing. Havola tashqi brauzerda ochiladi.</li>' +
+      '<li>Brauzer faylni avtomatik yuklab oladi. Odatda «Downloads» (Yuklab olinganlar) papkasiga tushadi.</li>' +
+      '<li>Yuklash tugagach, bildirishnomadan yoki «Fayllar» ilovasidan faylni toping.</li>' +
+      '<li>Brauzer «virusni tekshirib bo‘lmadi» deb ogohlantirsa, «Baribir yuklab olish» ni tanlang. Bu katta fayllar uchun Google Drive’ning odatiy ogohlantirishi.</li>' +
+    '</ol>' +
+    '<h4>Android uchun APK o‘rnatish</h4><ol>' +
+      '<li>Sozlamalar → Xavfsizlik (yoki Ilovalar) bo‘limida «Noma’lum manbalardan o‘rnatish» ruxsatini yoqing. Ruxsatni brauzerga bering.</li>' +
+      '<li>Yuklangan .apk faylni oching va «O‘rnatish» tugmasini bosing.</li>' +
+      '<li>O‘rnatgach, xohlasangiz ruxsatni yana o‘chirib qo‘yishingiz mumkin.</li>' +
+    '</ol>' +
+    '<h4>PC versiya</h4><ol>' +
+      '<li>Faylni yuklab oling.</li>' +
+      '<li>ZIP yoki RAR bo‘lsa, avval arxivdan chiqaring (Windows’da o‘ng tugma → «Hammasini chiqarish»).</li>' +
+      '<li>.exe faylni ishga tushiring. Windows ogohlantirsa, «Baribir ishga tushirish» ni tanlang.</li>' +
+    '</ol></div></details>';
+
   var $ = function (id) { return document.getElementById(id); };
   var TG = (window.Telegram && window.Telegram.WebApp) || null;
 
@@ -441,7 +515,13 @@
     });
   }
 
-  // Ikonkalar (24x24, chiziqli uslub)
+  function fmtSize(b) {
+    if (!b) return '';
+    if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + ' KB';
+    return (b / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  // Ikonkalar (chiziqli SVG)
   var I = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     apps: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
@@ -486,7 +566,7 @@
   function gcall(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 60000);
     var opts = { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) };
     if (ctrl) opts.signal = ctrl.signal;
 
@@ -507,10 +587,12 @@
     });
   }
 
+  // Holat
   var S = {
     home: null, tab: 'home', cat: 'Barchasi', q: '',
     detailId: null, detail: null, stars: 0,
-    dev: [], admin: [], runnerUrl: ''
+    dev: [], admin: [], runnerUrl: '',
+    form: { webOn: false, items: [] }
   };
 
   function findApp(id) {
@@ -534,6 +616,22 @@
     return '<span class="tag ' + m[1] + '">' + m[0] + '</span>';
   }
 
+  function platsHtml(list) {
+    if (!list || !list.length) return '';
+    return '<div class="plats">' + list.map(function (p) {
+      return '<span class="tag turq">' + pl(p).icon + ' ' + pl(p).short + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function shortPlats(list) {
+    if (!list || !list.length) return 'Fayl yo‘q';
+    return list.map(function (p) { return pl(p).icon + ' ' + pl(p).short; }).join(' · ');
+  }
+
+  function hasFiles(a) {
+    return a.platforms.some(function (p) { return p !== 'web'; });
+  }
+
   function empty(title, text) {
     return '<div class="empty"><b>' + esc(title) + '</b><span>' + esc(text) + '</span></div>';
   }
@@ -542,14 +640,14 @@
   // 3) Chizish
   // ============================================================
   function appRow(a) {
-    var right = a.installed
+    var right = a.installed && a.file
       ? '<button class="btn sm" data-act="run" data-id="' + esc(a.id) + '">Ochish</button>'
       : '<span class="chev">' + ic(I.chev, 18) + '</span>';
     return '<div class="app" data-act="open" data-id="' + esc(a.id) + '">' +
       '<div class="ico">' + iconHtml(a) + '</div>' +
       '<div class="ainfo"><b>' + esc(a.title) + '</b>' +
         '<span class="sub">' + esc(a.category) + '</span>' +
-        '<span class="sub"><em class="star">★</em> ' + ratingText(a) + ' · ' + a.installs + ' ta o‘rnatish</span>' +
+        '<span class="sub"><em class="star">★</em> ' + ratingText(a) + ' · ' + a.installs + ' ta o‘rnatish · ' + shortPlats(a.platforms) + '</span>' +
       '</div>' + right + '</div>';
   }
 
@@ -559,7 +657,7 @@
       '<div class="adm-top"><div class="ico sm">' + iconHtml(a) + '</div>' +
         '<div class="ainfo"><b>' + esc(a.title) + '</b>' +
         '<span class="sub">' + esc(a.category) + ' · muallif ID: ' + esc(a.developerId) + '</span>' +
-        tag(a.status) + '</div></div>' +
+        tag(a.status) + platsHtml(a.platforms) + '</div></div>' +
       '<div class="actions tight">' +
         '<button class="btn sm ghost" data-act="open" data-id="' + id + '">Ko‘rish</button>' +
         (a.status !== 'active' ? '<button class="btn sm gold" data-act="status" data-id="' + id + '" data-st="active">Tasdiqlash</button>' : '') +
@@ -606,14 +704,26 @@
     $('devList').innerHTML = S.dev.map(function (a) {
       return '<div class="app" data-act="open" data-id="' + esc(a.id) + '">' +
         '<div class="ico">' + iconHtml(a) + '</div>' +
-        '<div class="ainfo"><b>' + esc(a.title) + '</b><span class="sub">' + esc(a.category) + '</span>' + tag(a.status) + '</div>' +
-        '</div>';
+        '<div class="ainfo"><b>' + esc(a.title) + '</b><span class="sub">' + esc(a.category) + '</span>' +
+        tag(a.status) + platsHtml(a.platforms) + '</div></div>';
     }).join('') || empty('Hali ilova yubormagansiz', 'Yuqoridagi forma orqali birinchi ilovangizni yuboring');
   }
 
   function renderAdmin() {
     $('adminList').innerHTML = S.admin.map(adminRow).join('') ||
       empty('Ilovalar yo‘q', 'Yangi yuborilgan ilovalar shu yerda chiqadi');
+  }
+
+  // Yuklab olish kartochkasi
+  function dlRow(f) {
+    return '<div class="card dl">' +
+      '<div class="dl-top"><span class="dl-ic">' + pl(f.platform).icon + '</span>' +
+        '<div class="ainfo"><b>' + esc(f.name) + '</b>' +
+        '<span class="sub">' + esc(pl(f.platform).label) + (f.size ? ' · ' + fmtSize(f.size) : '') + '</span></div></div>' +
+      '<p class="dl-desc">' + esc(f.description) + '</p>' +
+      '<button class="btn" data-act="download" data-url="' + esc(f.url) + '">' +
+        ic(I.dl, 16) + ' Qurilma xotirasiga yuklab olish</button>' +
+      '</div>';
   }
 
   function renderDetail() {
@@ -626,7 +736,7 @@
     var h = '<div class="dhero"><div class="ico xl">' + iconHtml(a) + '</div>' +
       '<div class="dtitle"><h2>' + esc(a.title) + '</h2>' +
       '<span class="sub">' + esc(a.category) + '</span>' +
-      (a.status !== 'active' ? tag(a.status) : '') + '</div></div>';
+      (a.status !== 'active' ? tag(a.status) : '') + platsHtml(a.platforms) + '</div></div>';
 
     h += '<div class="stats">' +
       '<div class="stat"><b><em class="star">★</em> ' + ratingText(a) + '</b><span>' +
@@ -639,8 +749,10 @@
     h += '<div class="actions" style="margin-top:14px">';
     if (a.status === 'active') {
       if (a.installed) {
-        h += '<button class="btn primary" data-act="run" data-id="' + id + '">' + ic(I.play, 16) + ' Ochish</button>' +
-             '<button class="btn ghost" data-act="uninstall" data-id="' + id + '">' + ic(I.trash, 16) + ' O‘chirish</button>';
+        if (a.file) {
+          h += '<button class="btn primary" data-act="run" data-id="' + id + '">' + ic(I.play, 16) + ' Brauzerda ochish</button>';
+        }
+        h += '<button class="btn ghost" data-act="uninstall" data-id="' + id + '">' + ic(I.trash, 16) + ' O‘chirish</button>';
       } else {
         h += '<button class="btn primary gold" data-act="install" data-id="' + id + '">' + ic(I.dl, 18) + ' O‘rnatish</button>';
       }
@@ -652,6 +764,16 @@
       h += '</div>';
     }
     h += '</div>';
+
+    if (a.status === 'active' && hasFiles(a)) {
+      if (a.installed && a.downloads.length) {
+        h += '<h3 class="sec-h">Yuklab olish</h3>' + a.downloads.map(dlRow).join('');
+        h += '<div class="note">Yuklash brauzerda boshlanadi va fayl qurilmaning «Yuklab olinganlar» papkasiga tushadi.</div>';
+      } else if (!a.installed) {
+        h += '<div class="note">Fayllarni yuklab olish uchun avval «O‘rnatish» tugmasini bosing.</div>';
+      }
+      h += GUIDE;
+    }
 
     if (a.installed) {
       h += '<div class="card rate-card"><h3>Bahoyingiz</h3>' +
@@ -684,13 +806,192 @@
     });
   }
 
-  function fillCats() {
-    var cats = S.home.categories || DEFAULT_CATS;
-    $('catSel').innerHTML = cats.map(function (c) {
-      return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  // ---------- Muallif formasi: tur tanlash va fayllar ----------
+  function hasItem(p) {
+    return S.form.items.some(function (x) { return x.platform === p; });
+  }
+
+  function renderKinds() {
+    $('kinds').innerHTML =
+      '<button class="chip' + (S.form.webOn ? ' on' : '') + '" data-act="kind-web">🌐 Brauzer</button>' +
+      '<button class="chip' + (hasItem('pc') ? ' on' : '') + '" data-act="kind-item" data-p="pc">💻 PC versiya</button>' +
+      '<button class="chip' + (hasItem('apk') ? ' on' : '') + '" data-act="kind-item" data-p="apk">📱 Android APK</button>' +
+      '<button class="chip" data-act="add-extra">+ 📎 Qo‘shimcha fayl</button>';
+    $('linkWrap').hidden = !S.form.webOn;
+  }
+
+  function renderItems() {
+    $('items').innerHTML = S.form.items.map(function (it, i) {
+      var meta = pl(it.platform);
+      var info = it.file
+        ? '<span class="sub">' + esc(it.file.name) + ' · ' + fmtSize(it.file.size) + '</span>'
+        : '<span class="sub">Fayl tanlanmagan</span>';
+      return '<div class="card item">' +
+        '<div class="item-head"><b>' + meta.icon + ' ' + esc(meta.label) + '</b>' +
+          '<button class="mini" data-act="rm-item" data-idx="' + i + '">' + ic(I.close, 14) + '</button></div>' +
+        '<label class="btn ghost sm filebtn">' + (it.file ? 'Faylni almashtirish' : 'Fayl tanlash') +
+          '<input type="file" data-pick="' + i + '"></label>' +
+        info +
+        '<textarea data-field="desc" data-idx="' + i + '" maxlength="300" ' +
+          'placeholder="Tavsif: bu fayl nima va qanday o‘rnatiladi?">' + esc(it.desc || '') + '</textarea>' +
+        '</div>';
     }).join('');
   }
 
+  function validateForm() {
+    var title = $('dTitle').value.trim();
+    var desc = $('dDesc').value.trim();
+    var link = S.form.webOn ? $('dFile').value.trim() : '';
+    var items = S.form.items;
+
+    if (title.length < 2) return 'Ilova nomini kiriting';
+    if (desc.length < 10) return 'Umumiy tavsif kamida 10 belgi bo‘lsin';
+    if (!link && !items.length) return 'Brauzer havolasi yoki kamida bitta fayl kerak';
+    if (link && !/^https:\/\/\S+/.test(link)) return 'Havola https:// bilan boshlansin';
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], lbl = pl(it.platform).label;
+      if (!it.file) return lbl + ' uchun fayl tanlang';
+      if ((it.desc || '').trim().length < 5) return lbl + ' uchun tavsif yozing (kamida 5 belgi)';
+      if (it.file.size > MAX_FILE) return lbl + ' 20 MB dan katta bo‘lmasin';
+    }
+    return '';
+  }
+
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(',')[1]); };
+      r.onerror = function () { reject(new Error('Faylni o‘qib bo‘lmadi')); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  // Rasmni 512 px gacha siqadi
+  function prepIcon(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        reject(new Error('Ikonka uchun faqat rasm tanlang'));
+        return;
+      }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 512 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k));
+        c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/png').split(',')[1]);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('Rasmni o‘qib bo‘lmadi'));
+      };
+      img.src = url;
+    });
+  }
+
+  var previewUrl = '';
+  function updatePreview() {
+    var f = $('dIconFile').files[0] || null;
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+    if (f) {
+      previewUrl = URL.createObjectURL(f);
+      $('dPrev').innerHTML = '<img src="' + previewUrl + '" alt="">';
+    } else {
+      $('dPrev').textContent = $('dIcon').value.trim() || '📱';
+    }
+  }
+
+  function uploadItem(it) {
+    return fileToBase64(it.file).then(function (data) {
+      return gcall('uploadFile', INIT, {
+        kind: 'file',
+        name: it.file.name,
+        mime: it.file.type || 'application/octet-stream',
+        data: data
+      });
+    }).then(function (r) {
+      return {
+        platform: it.platform,
+        name: it.file.name,
+        description: it.desc.trim(),
+        url: r.url,
+        size: it.file.size
+      };
+    });
+  }
+
+  function setBusy(v) { $('dSend').disabled = v; }
+
+  function resetDevForm() {
+    ['dTitle', 'dIcon', 'dDesc', 'dFile'].forEach(function (k) { $(k).value = ''; });
+    $('dIconFile').value = '';
+    S.form = { webOn: false, items: [] };
+    renderKinds();
+    renderItems();
+    updatePreview();
+  }
+
+  function sendApp() {
+    var err = validateForm();
+    if (err) { toast(err); return; }
+
+    var btn = $('dSend');
+    var items = S.form.items.slice();
+    var iconFile = $('dIconFile').files[0] || null;
+    var total = items.length + (iconFile ? 1 : 0);
+    var done = 0;
+    var tick = function () { done++; btn.textContent = 'Yuklanmoqda… ' + done + '/' + total; };
+
+    var link = S.form.webOn ? $('dFile').value.trim() : '';
+    var title = $('dTitle').value.trim();
+    var desc = $('dDesc').value.trim();
+    var category = $('catSel').value;
+
+    setBusy(true);
+    btn.textContent = 'Yuklanmoqda… 0/' + total;
+
+    var iconP = iconFile
+      ? prepIcon(iconFile)
+          .then(function (data) {
+            return gcall('uploadFile', INIT, { kind: 'image', name: 'icon.png', mime: 'image/png', data: data });
+          })
+          .then(function (r) { tick(); return r.url; })
+      : Promise.resolve($('dIcon').value.trim() || '📱');
+
+    // Fayllar ketma-ket yuklanadi (serverga bir vaqtda ko'p so'rov bormasligi uchun)
+    var filesP = items.reduce(function (p, it) {
+      return p.then(function (acc) {
+        return uploadItem(it).then(function (r) { tick(); acc.push(r); return acc; });
+      });
+    }, Promise.resolve([]));
+
+    Promise.all([iconP, filesP]).then(function (res) {
+      return gcall('submitApp', INIT, {
+        title: title,
+        category: category,
+        icon: res[0],
+        description: desc,
+        file: link,
+        files: res[1]
+      });
+    }).then(function () {
+      toast('✅ Yuborildi. Tekshiruvdan so‘ng chiqadi');
+      haptic('success');
+      resetDevForm();
+      return loadDev();
+    }).catch(showErr).then(function () {
+      setBusy(false);
+      btn.textContent = 'Tekshiruvga yuborish';
+    });
+  }
+
+  // ============================================================
+  // 4) Ma'lumot yuklash
+  // ============================================================
   function setAvatar(name) {
     var av = $('av'), url = '';
     try { url = TG.initDataUnsafe.user.photo_url || ''; } catch (e) {}
@@ -701,16 +1002,17 @@
     }
   }
 
-  // ============================================================
-  // 4) Ma'lumot yuklash
-  // ============================================================
   function loadHome() {
     return gcall('getHome', INIT).then(function (d) {
       S.home = d;
       hideAlert();
       $('tabAdmin').hidden = !d.isAdmin;
       setAvatar(d.name);
-      if (!$('catSel').options.length) fillCats();
+      if (!$('catSel').options.length) {
+        $('catSel').innerHTML = (d.categories || DEFAULT_CATS).map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+        }).join('');
+      }
       renderHome();
       renderMine();
     });
@@ -778,7 +1080,6 @@
     });
   } catch (e) {}
 
-  // ---------- Tafsilot ----------
   function openDetail(id) {
     S.detailId = id;
     S.detail = null;
@@ -837,7 +1138,6 @@
     }).catch(showErr);
   }
 
-  // ---------- Ilovani ochish ----------
   function openRunner(id) {
     var a = findApp(id);
     if (!a || !a.file) { toast('Ilova manzili topilmadi'); return; }
@@ -852,95 +1152,6 @@
     $('runner').hidden = true;
     $('rFrame').src = 'about:blank';
     syncBack();
-  }
-
-  // ---------- Ilova yuborish (rasm siqish bilan) ----------
-  function pickedFile() {
-    return $('dIconFile').files[0] || null;
-  }
-
-  function prepIcon(file) {
-    return new Promise(function (resolve, reject) {
-      if (!file.type || file.type.indexOf('image/') !== 0) {
-        reject(new Error('Faqat rasm fayli tanlang'));
-        return;
-      }
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
-        var k = Math.min(1, 512 / Math.max(img.width, img.height));
-        var c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.width * k));
-        c.height = Math.max(1, Math.round(img.height * k));
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        resolve(c.toDataURL('image/png').split(',')[1]);
-      };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
-        reject(new Error('Rasmni o‘qib bo‘lmadi'));
-      };
-      img.src = url;
-    });
-  }
-
-  var previewUrl = '';
-  function updatePreview() {
-    var f = pickedFile();
-    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
-    if (f) {
-      previewUrl = URL.createObjectURL(f);
-      $('dPrev').innerHTML = '<img src="' + previewUrl + '" alt="">';
-    } else {
-      $('dPrev').textContent = $('dIcon').value.trim() || '📱';
-    }
-  }
-
-  function resetDevForm() {
-    ['dTitle', 'dIcon', 'dDesc', 'dFile'].forEach(function (k) { $(k).value = ''; });
-    $('dIconFile').value = '';
-    updatePreview();
-  }
-
-  function sendApp() {
-    var btn = $('dSend');
-    var title = $('dTitle').value.trim();
-    var desc = $('dDesc').value.trim();
-    var link = $('dFile').value.trim();
-    var file = pickedFile();
-
-    if (title.length < 2) { toast('Ilova nomini kiriting'); return; }
-    if (desc.length < 10) { toast('Tavsif kamida 10 belgi bo‘lsin'); return; }
-    if (!/^https:\/\/\S+/.test(link)) { toast('Ilova manzili https:// bilan boshlansin'); return; }
-
-    btn.disabled = true;
-    btn.textContent = 'Yuklanmoqda…';
-
-    var iconReady = file
-      ? prepIcon(file)
-          .then(function (data) {
-            return gcall('uploadFile', INIT, { kind: 'image', name: 'icon.png', mime: 'image/png', data: data });
-          })
-          .then(function (r) { return r.url; })
-      : Promise.resolve($('dIcon').value.trim() || '📱');
-
-    iconReady.then(function (icon) {
-      return gcall('submitApp', INIT, {
-        title: title,
-        category: $('catSel').value,
-        icon: icon,
-        description: desc,
-        file: link
-      });
-    }).then(function () {
-      toast('✅ Yuborildi. Tekshiruvdan so‘ng chiqadi');
-      haptic('success');
-      resetDevForm();
-      return loadDev();
-    }).catch(showErr).then(function () {
-      btn.disabled = false;
-      btn.textContent = 'Tekshiruvga yuborish';
-    });
   }
 
   // ============================================================
@@ -960,6 +1171,7 @@
       case 'run':           openRunner(id); break;
       case 'close-runner':  closeRunner(); break;
       case 'open-browser':  if (S.runnerUrl) openLink(S.runnerUrl); break;
+      case 'download':      openLink(el.getAttribute('data-url')); toast('Yuklash brauzerda boshlanadi'); break;
       case 'install':       doInstall(); break;
       case 'uninstall':     doUninstall(); break;
       case 'star':          setStars(Number(el.getAttribute('data-n'))); break;
@@ -967,7 +1179,58 @@
       case 'status':        setStatus(id, el.getAttribute('data-st')); break;
       case 'submit':        sendApp(); break;
       case 'retry':         init(); break;
+
+      case 'kind-web':
+        S.form.webOn = !S.form.webOn;
+        renderKinds();
+        break;
+      case 'kind-item':
+        var p = el.getAttribute('data-p');
+        if (hasItem(p)) {
+          S.form.items = S.form.items.filter(function (x) { return x.platform !== p; });
+        } else {
+          S.form.items.push({ platform: p, file: null, desc: '' });
+        }
+        renderKinds();
+        renderItems();
+        break;
+      case 'add-extra':
+        var extras = S.form.items.filter(function (x) { return x.platform === 'extra'; }).length;
+        if (extras >= MAX_EXTRA) { toast('Qo‘shimcha fayllar ' + MAX_EXTRA + ' tadan oshmasin'); break; }
+        S.form.items.push({ platform: 'extra', file: null, desc: '' });
+        renderKinds();
+        renderItems();
+        break;
+      case 'rm-item':
+        S.form.items.splice(Number(el.getAttribute('data-idx')), 1);
+        renderKinds();
+        renderItems();
+        break;
     }
+  });
+
+  // Fayl tanlash (item ichidagi input)
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute('data-pick')) return;
+    var idx = Number(t.getAttribute('data-pick'));
+    var f = t.files && t.files[0];
+    if (!f) return;
+    if (f.size > MAX_FILE) {
+      toast('Fayl 20 MB dan katta bo‘lmasin');
+      t.value = '';
+      return;
+    }
+    if (S.form.items[idx]) S.form.items[idx].file = f;
+    renderItems();
+  });
+
+  // Tavsifni saqlash (qayta chizmasdan)
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute || t.getAttribute('data-field') !== 'desc') return;
+    var idx = Number(t.getAttribute('data-idx'));
+    if (S.form.items[idx]) S.form.items[idx].desc = t.value;
   });
 
   $('q').addEventListener('input', function () {
@@ -986,6 +1249,8 @@
     el.innerHTML = ic(I[el.getAttribute('data-ic')], Number(el.getAttribute('data-s')) || 22);
   });
   paintMarks();
+  renderKinds();
+  renderItems();
 
   var splashAt = Date.now();
   var splashDone = false;
