@@ -396,9 +396,9 @@
 
 <script>
   // ============================================================
-  // 1) Apps Script Web App manzili (Deploy → Web app → URL, /exec bilan tugaydi)
+  // 1) Apps Script Web App manzili
   // ============================================================
-  var API_URL = 'SIZNING_APPS_SCRIPT_URL';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwfABzY_qR3yIppMsdISETJpo43GiXjOsegqi_9D4XfomzD4K8MsLZW7tzrxTVZZJpIbg/exec';
 
   // ============================================================
   // 2) Yordamchilar va holat
@@ -484,9 +484,6 @@
 
   // Serverga so'rov (Content-Type yo'q: CORS preflight bo'lmaydi)
   function gcall(fn) {
-    if (API_URL.indexOf('SIZNING') === 0) {
-      return Promise.reject(new Error('index.html ichida API_URL ni yozing'));
-    }
     var args = Array.prototype.slice.call(arguments, 1);
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
@@ -887,10 +884,13 @@
     });
   }
 
+  var previewUrl = '';
   function updatePreview() {
     var f = pickedFile();
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
     if (f) {
-      $('dPrev').innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="">';
+      previewUrl = URL.createObjectURL(f);
+      $('dPrev').innerHTML = '<img src="' + previewUrl + '" alt="">';
     } else {
       $('dPrev').textContent = $('dIcon').value.trim() || '📱';
     }
